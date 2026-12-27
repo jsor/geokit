@@ -235,25 +235,39 @@ class BoundingBoxTest extends TestCase
         );
 
         $shrinkedBbox = $bbox->shrink(
-            new Distance(100, Distance::UNIT_KILOMETERS)
+            new Distance(50, Distance::UNIT_KILOMETERS)
         );
 
+        self::assertTrue($shrinkedBbox->crossesAntimeridian());
         self::assertEquals(
-            -44.10157795155959,
+            -44.55123813342186,
             $shrinkedBbox->southWest()->latitude()
         );
         self::assertEquals(
-            -179.7293671753848,
+            179.6346616171924,
             $shrinkedBbox->southWest()->longitude()
         );
         self::assertEquals(
-            44.10157795155959,
+            44.55123813342186,
             $shrinkedBbox->northEast()->latitude()
         );
         self::assertEquals(
-            179.7293671753848,
+            -179.6346616171924,
             $shrinkedBbox->northEast()->longitude()
         );
+
+        $collapsed = $bbox->shrink(new Distance(100, Distance::UNIT_KILOMETERS));
+        self::assertEquals($bbox->center(), $collapsed->southWest());
+        self::assertEquals($bbox->center(), $collapsed->northEast());
+    }
+
+    public function testShrinkBeyondWidth(): void
+    {
+        $bbox = BoundingBox::fromCoordinates([-118.46, 33.86, -118.27, 34.19]);
+        $result = $bbox->shrink(Distance::fromString('12km'));
+
+        self::assertEquals($bbox->center(), $result->southWest());
+        self::assertEquals($bbox->center(), $result->northEast());
     }
 
     public function testShrinkTooMuch(): void
