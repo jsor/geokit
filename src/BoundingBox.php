@@ -238,8 +238,9 @@ final class BoundingBox implements JsonSerializable
         $positionSW = Position::fromXY(rad2deg($minLon), rad2deg($minLat));
         $positionNE = Position::fromXY(rad2deg($maxLon), rad2deg($maxLat));
 
-        // Check if we're shrinking too much
-        if ($positionSW->latitude() > $positionNE->latitude()) {
+        // Compare longitudes before normalization, allowing for an existing antimeridian crossing.
+        $east = $bbox->crossesAntimeridian() ? $maxLon + deg2rad(360) : $maxLon;
+        if ($positionSW->latitude() > $positionNE->latitude() || $minLon > $east) {
             $center = $bbox->center();
 
             return self::fromCornerPositions($center, $center);
